@@ -1,0 +1,27 @@
+# 全量双活：每个选中集群都下发 Deployment 的 6 个副本
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: demo-web-duplicated
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+    - apiVersion: v1
+      kind: Service
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+  placement:
+    clusterAffinity:
+      clusterNames:
+        - member1
+        - member2
+    replicaScheduling:
+      replicaSchedulingType: Duplicated

@@ -1,0 +1,42 @@
+# 源码主线策略：region 亲和 + zone 打散 + 权重 2:1
+# 前置：集群已打 region/zone 标签；已删除前面实验用的策略（同一资源同时只应有一条策略生效）
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: demo-web-mainline
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      name: demo-web
+    - apiVersion: v1
+      kind: Service
+      namespace: karmada-demo
+      name: demo-web
+  propagateDeps: true
+  placement:
+    clusterAffinity:
+      labelSelector:
+        matchLabels:
+          region: cn-north
+    spreadConstraints:
+      - spreadByField: zone
+        minGroups: 2
+        maxGroups: 2
+    replicaScheduling:
+      replicaSchedulingType: Divided
+      replicaDivisionPreference: Weighted
+      weightPreference:
+        staticWeightList:
+          - targetCluster:
+              labelSelector:
+                matchLabels:
+                  zone: cn-north-a
+            weight: 2
+          - targetCluster:
+              labelSelector:
+                matchLabels:
+                  zone: cn-north-b
+            weight: 1

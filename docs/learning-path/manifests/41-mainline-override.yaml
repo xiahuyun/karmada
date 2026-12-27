@@ -1,0 +1,21 @@
+# 源码主线覆盖：cn-north-b 的集群使用 alpine 镜像，便于在 Work 中观察覆盖结果
+apiVersion: policy.karmada.io/v1alpha1
+kind: OverridePolicy
+metadata:
+  name: demo-web-mainline
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      name: demo-web
+  targetCluster:
+    labelSelector:
+      matchLabels:
+        zone: cn-north-b
+  overriders:
+    plaintext:
+      - path: /spec/template/spec/containers/0/image
+        operator: replace
+        value: nginx:1.25-alpine

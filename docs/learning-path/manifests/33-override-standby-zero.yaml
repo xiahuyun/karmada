@@ -1,0 +1,22 @@
+# 温备：把备集群 member2 的副本压到 0（保留 Deployment/Service 骨架）
+# 与 34-override-standby-on.yaml 使用同一个 OverridePolicy 名字，
+# 切换时直接 apply 另一个文件即可覆盖行为
+apiVersion: policy.karmada.io/v1alpha1
+kind: OverridePolicy
+metadata:
+  name: demo-web-standby-replicas
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      name: demo-web
+  targetCluster:
+    clusterNames:
+      - member2
+  overriders:
+    plaintext:
+      - path: /spec/replicas
+        operator: replace
+        value: 0

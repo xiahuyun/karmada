@@ -1,0 +1,39 @@
+# 按权重切分：member1 : member2 = 3 : 1
+# 注意：Weighted 属于 replicaDivisionPreference，不是 replicaSchedulingType 的取值
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: demo-web-divided
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+    - apiVersion: v1
+      kind: Service
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+  placement:
+    clusterAffinity:
+      clusterNames:
+        - member1
+        - member2
+    replicaScheduling:
+      replicaSchedulingType: Divided
+      replicaDivisionPreference: Weighted
+      weightPreference:
+        staticWeightList:
+          - targetCluster:
+              clusterNames:
+                - member1
+            weight: 3
+          - targetCluster:
+              clusterNames:
+                - member2
+            weight: 1

@@ -1,0 +1,21 @@
+# 切换：把备集群 member2 的副本恢复到 6
+# 与 33-override-standby-zero.yaml 同名，apply 后即覆盖上一个覆盖项
+apiVersion: policy.karmada.io/v1alpha1
+kind: OverridePolicy
+metadata:
+  name: demo-web-standby-replicas
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      name: demo-web
+  targetCluster:
+    clusterNames:
+      - member2
+  overriders:
+    plaintext:
+      - path: /spec/replicas
+        operator: replace
+        value: 6

@@ -1,0 +1,28 @@
+# 按 region 就近：只落在 cn-north 的集群
+# 前置：kubectl --context karmada-apiserver label cluster member1 region=cn-north --overwrite
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: demo-web-region-affinity
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+    - apiVersion: v1
+      kind: Service
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+  placement:
+    clusterAffinity:
+      labelSelector:
+        matchLabels:
+          region: cn-north
+    replicaScheduling:
+      replicaSchedulingType: Duplicated

@@ -1,0 +1,34 @@
+# 热备形态：容忍备集群污点，使 DR 工作负载可以调度到 member2
+# 重要：toleration 只代表"允许调度"，配合 Duplicated 时两边都会全量运行（双活）；
+#       若要"备而不接"，请叠加 33-override-standby-zero.yaml 把备集群副本压到 0
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: demo-web-hotstandby
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+    - apiVersion: v1
+      kind: Service
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+  placement:
+    clusterAffinity:
+      clusterNames:
+        - member1
+        - member2
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: dr-standby
+        effect: NoSchedule
+    replicaScheduling:
+      replicaSchedulingType: Duplicated

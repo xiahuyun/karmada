@@ -1,0 +1,21 @@
+# FederatedHPA：改的是控制面模板的副本数，再由调度链路切分到成员集群
+# 前置：hack/deploy-metrics-adapter.sh；成员集群 metrics-server 可用
+apiVersion: autoscaling.karmada.io/v1alpha1
+kind: FederatedHPA
+metadata:
+  name: demo-web
+  namespace: karmada-demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: demo-web
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60

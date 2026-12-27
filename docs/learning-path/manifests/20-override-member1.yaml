@@ -1,0 +1,26 @@
+# 只对 member1 生效：换镜像 + 注入环境变量
+# 说明：OverridePolicy 不修改控制面里的原始 Deployment，只影响 Work 中的最终 manifest
+apiVersion: policy.karmada.io/v1alpha1
+kind: OverridePolicy
+metadata:
+  name: demo-web-member1
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      name: demo-web
+  targetCluster:
+    clusterNames:
+      - member1
+  overriders:
+    plaintext:
+      - path: /spec/template/spec/containers/0/image
+        operator: replace
+        value: nginx:1.25-alpine
+      - path: /spec/template/spec/containers/0/env
+        operator: add
+        value:
+          - name: CLUSTER_NAME
+            value: member1

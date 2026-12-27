@@ -1,0 +1,11 @@
+# merge patch：给备集群打污点，只有带 toleration 的工作负载能调度过去
+# 用法：
+#   kubectl --context karmada-apiserver patch cluster member2 --type=merge \
+#     --patch-file docs/learning-path/manifests/30-taint-standby.yaml
+# 注意：merge patch 会整体替换 spec.taints，操作前先备份
+#   kubectl --context karmada-apiserver get cluster member2 -o yaml > /tmp/member2-backup.yaml
+spec:
+  taints:
+    - key: dedicated
+      value: dr-standby
+      effect: NoSchedule

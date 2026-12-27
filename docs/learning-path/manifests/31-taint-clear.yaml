@@ -1,0 +1,6 @@
+# merge patch：清空集群污点（not-ready 等系统污点会由 controller 按需重新添加）
+# 用法：
+#   kubectl --context karmada-apiserver patch cluster member2 --type=merge \
+#     --patch-file docs/learning-path/manifests/31-taint-clear.yaml
+spec:
+  taints: []

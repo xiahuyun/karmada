@@ -1,0 +1,38 @@
+# 按 zone 打散：要求 2 个 zone 各放一组，最多也只放 2 组
+# 前置：给成员集群打标签，例如
+#   kubectl --context karmada-apiserver label cluster member1 region=cn-north zone=cn-north-a provider=kind --overwrite
+#   kubectl --context karmada-apiserver label cluster member2 region=cn-north zone=cn-north-b provider=kind --overwrite
+apiVersion: policy.karmada.io/v1alpha1
+kind: PropagationPolicy
+metadata:
+  name: demo-web-spread-zone
+  namespace: karmada-demo
+spec:
+  resourceSelectors:
+    - apiVersion: apps/v1
+      kind: Deployment
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+    - apiVersion: v1
+      kind: Service
+      namespace: karmada-demo
+      labelSelector:
+        matchLabels:
+          app: demo-web
+  placement:
+    clusterAffinity:
+      labelSelector:
+        matchExpressions:
+          - key: zone
+            operator: Exists
+    spreadConstraints:
+      - spreadByField: zone
+        minGroups: 2
+        maxGroups: 2
+    replicaScheduling:
+      replicaSchedulingType: Divided
+      replicaDivisionPreference: Weighted
+      weightPreference:
+        dynamicWeight: AvailableReplicas
